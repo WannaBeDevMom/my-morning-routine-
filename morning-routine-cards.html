@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Your Morning Routine</title>
+<style>
+:root{color-scheme:dark;--bg:#050505;--panel:#242424;--muted:#aaa;--green:#078b3e;--track:#303030}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.app{width:min(100%,720px);margin:0 auto;padding:20px 20px 34px}
+.shell{border:1px solid #222;border-radius:30px;padding:22px 20px 24px;min-height:calc(100vh - 28px)}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(25px,5vw,34px);line-height:1.25;margin:0;font-weight:850;letter-spacing:-.7px}
+.reset{border:0;border-radius:22px;background:#06351d;color:#20c66b;font-size:17px;font-weight:750;padding:7px 14px;white-space:nowrap}
+.countline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:30px 0 20px}
+.count{font-size:clamp(34px,7vw,44px);font-weight:850;letter-spacing:-1px}
+.stats{font-size:clamp(15px,3.5vw,19px);color:#aaa;font-weight:650;text-align:right}
+.track{height:16px;background:var(--track);border-radius:20px;overflow:hidden;margin-bottom:24px}
+.fill{height:100%;width:0;background:#399c78;border-radius:20px;transition:width .25s}
+.cardline{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#aaa;font-size:clamp(16px,3.8vw,20px);font-weight:750;margin-bottom:22px}
+.encouragement{white-space:nowrap}
+.photo-wrap{position:relative;width:100%;aspect-ratio:1.62;border-radius:23px;overflow:hidden;background:#292929}
+.photo{width:100%;height:100%;object-fit:cover;display:block}
+.photo-credit{position:absolute;left:14px;bottom:13px;border-radius:22px;background:#777d;color:white;padding:7px 13px;font-size:14px;font-weight:750;opacity:.9}
+.task{font-size:clamp(29px,6.5vw,40px);line-height:1.15;letter-spacing:-.8px;font-weight:850;margin:28px 0 26px}
+.scripture{background:var(--panel);border-radius:22px;padding:22px 22px 20px;margin-bottom:24px}
+.scripture-label{font-size:clamp(15px,3.5vw,19px);font-weight:800;color:#aaa;margin-bottom:20px}
+.verse{font-size:clamp(23px,5.3vw,32px);line-height:1.38;font-weight:750;letter-spacing:-.3px}
+.reference{text-align:right;color:#aaa;font-size:clamp(18px,4vw,22px);font-weight:700;margin-top:18px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button.action{min-height:70px;border-radius:50px;font-size:23px;font-weight:800}
+.done{background:#078b3e;color:#fff;border:2px solid #078b3e}
+.skip{background:transparent;color:#aaa;border:2px solid #333}
+.done:active,.skip:active,.reset:active{transform:scale(.985)}
+.footer{text-align:center;color:#777;font-size:13px;margin-top:20px}
+.empty{color:#ddd;font-size:23px;line-height:1.5;padding:30px 0}
+@media(max-width:420px){.app{padding:10px}.shell{padding:20px 14px;border-radius:26px}.scripture{padding:19px}.photo-wrap{aspect-ratio:1.5}.countline{margin-top:25px}}
+</style>
+</head>
+<body>
+<main class="app">
+<section class="shell" aria-live="polite">
+  <div class="topline">
+    <h1>YOUR MORNING<br>ROUTINE</h1>
+    <button class="reset" id="reset">Daily reset</button>
+  </div>
+  <div class="countline">
+    <div class="count" id="count">1 / 25</div>
+    <div class="stats" id="stats">0 done · 0 skipped</div>
+  </div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div id="card">
+    <div class="cardline"><span id="cardNumber">CARD 1</span><span class="encouragement">One step at a time 💛</span></div>
+    <div class="photo-wrap">
+      <img class="photo" id="photo" alt="A photograph related to this morning routine step">
+      <span class="photo-credit">Unsplash</span>
+    </div>
+    <h2 class="task" id="task"></h2>
+    <section class="scripture">
+      <div class="scripture-label">TODAY'S SCRIPTURE · WEB</div>
+      <div class="verse" id="verse"></div>
+      <div class="reference" id="reference"></div>
+    </section>
+    <div class="actions">
+      <button class="action done" id="done">✓ &nbsp; Done</button>
+      <button class="action skip" id="skip">Skip</button>
+    </div>
+  </div>
+  <div class="empty" id="complete" hidden>You've made it through all 25 cards. Well done! 💛<br><br>Tap <b>Daily reset</b> whenever you're ready to start again.</div>
+  <div class="footer">Your routine · one card at a time</div>
+</section>
+</main>
+<script>
+const tasks = [
+"Pray for Wisdom",
+"Pray for Dave & the House",
+"Give Thanks for 3 Things",
+"No Pain/Sickness Check-in",
+"Bathroom Basics — wash face, witch hazel, Rogaine, tidy",
+"First Morning Coffee",
+"Say Grace",
+"Eat Breakfast/Clean up",
+"Log Food",
+"Urgent Prayers + Lord’s Prayer",
+"Family Prayers + Full Armor of God",
+"Miscellaneous Prayers + Fruit of the Spirit",
+"Second Coffee",
+"Read the Bible",
+"Deep Breathing",
+"BSF Homework",
+"Duolingo + Swagbucks",
+"Apply Face Lotion",
+"Do Hair",
+"Makeup (optional)",
+"Apply Deodorant",
+"Get Dressed",
+"Get Water",
+"Supplements + Pills + Flonase",
+"Brush Teeth"
+];
+
+// Photo links are individual, topic-matched Unsplash photographs.
+// Replace any image URL later if you prefer a different photograph.
+const photos = [
+"https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1455390582262-044c57d4a6d7?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=1200&q=85",
+"https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=1200&q=85"
+];
+
+// Short public-domain World English Bible excerpts. Each card has its own reference.
+const scriptures = [
+["“If any of you lacks wisdom, let him ask of God.”","James 1:5"],
+["“The LORD bless you, and keep you.”","Numbers 6:24"],
+["“Give thanks to the LORD, for he is good.”","Psalm 107:1"],
+["“I will restore health to you.”","Jeremiah 30:17"],
+["“Create in me a clean heart, O God.”","Psalm 51:10"],
+["“In quietness and in confidence shall be your strength.”","Isaiah 30:15"],
+["“Oh come, let’s sing to the LORD!”","Psalm 95:1"],
+["“Whether you eat or drink… do all to the glory of God.”","1 Corinthians 10:31"],
+["“Commit your works to the LORD.”","Proverbs 16:3"],
+["“Pray without ceasing.”","1 Thessalonians 5:17"],
+["“Be strong in the Lord, and in the strength of his might.”","Ephesians 6:10"],
+["“The fruit of the Spirit is love, joy, peace…”","Galatians 5:22"],
+["“He gives his beloved sleep.”","Psalm 127:2"],
+["“Your word is a lamp to my feet.”","Psalm 119:105"],
+["“Be still, and know that I am God.”","Psalm 46:10"],
+["“Do your best to present yourself approved to God.”","2 Timothy 2:15"],
+["“Whatever you do, work heartily, as for the Lord.”","Colossians 3:23"],
+["“Let your beauty be the hidden person of the heart.”","1 Peter 3:4"],
+["“She opens her mouth with wisdom.”","Proverbs 31:26"],
+["“The LORD looks at the heart.”","1 Samuel 16:7"],
+["“A gentle answer turns away wrath.”","Proverbs 15:1"],
+["“The LORD will watch over your coming and going.”","Psalm 121:8"],
+["“Everyone who thirsts, come to the waters!”","Isaiah 55:1"],
+["“Cast all your anxiety on him, because he cares for you.”","1 Peter 5:7"],
+["“Let everything that has breath praise the LORD!”","Psalm 150:6"]
+];
+
+const $ = id => document.getElementById(id);
+const today = () => new Date().toLocaleDateString("en-CA");
+const storageKey = "morningRoutineCards_v1";
+let state = load();
+
+function freshState(){return {date:today(),queue:tasks.map((_,i)=>i),done:[],skipped:[]};}
+function load(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(storageKey));
+    if(saved && saved.date===today() && Array.isArray(saved.queue)) return saved;
+  }catch(e){}
+  return freshState();
+}
+function save(){localStorage.setItem(storageKey,JSON.stringify(state));}
+function render(){
+  const totalDone=state.done.length;
+  const totalSkipped=state.skipped.length;
+  const current=state.queue[0];
+  $("count").textContent = `${Math.min(totalDone+totalSkipped+1,25)} / 25`;
+  $("stats").textContent = `${totalDone} done · ${totalSkipped} skipped`;
+  $("fill").style.width = `${(totalDone+totalSkipped)/25*100}%`;
+  if(current===undefined){
+    $("card").hidden=true;$("complete").hidden=false;
+    $("count").textContent="25 / 25";$("fill").style.width="100%";return;
+  }
+  $("card").hidden=false;$("complete").hidden=true;
+  $("cardNumber").textContent=`CARD ${current+1}`;
+  $("task").textContent=tasks[current];
+  $("photo").src=photos[current];
+  $("photo").alt=`Photograph for ${tasks[current]}`;
+  $("verse").textContent=scriptures[current][0];
+  $("reference").textContent=scriptures[current][1];
+}
+function advance(kind){
+  const current=state.queue.shift();
+  if(current===undefined)return;
+  if(kind==="done")state.done.push(current);
+  else {state.skipped.push(current);state.queue.push(current);}
+  save();render();
+}
+$("done").addEventListener("click",()=>advance("done"));
+$("skip").addEventListener("click",()=>advance("skip"));
+$("reset").addEventListener("click",()=>{
+  if(confirm("Start your 25-card morning routine over?")){state=freshState();save();render();}
+});
+render();
+</script>
+</body>
+</html>
