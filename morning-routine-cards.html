@@ -4,16 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050505">
-<title>Your Morning Routine</title>
+<!-- These lines make the page behave like an app when it is added to the Home Screen. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Routine">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Your Daily Routine</title>
 <style>
-:root{color-scheme:dark;--bg:#050505;--panel:#242424;--muted:#aaa;--green:#078b3e;--track:#303030}
+:root{color-scheme:dark;--bg:#050505;--panel:#242424;--muted:#aaa;--green:#078b3e;--track:#303030;--pad:20px;--pad-bottom:34px}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-.app{width:min(100%,720px);margin:0 auto;padding:20px 20px 34px}
-.shell{border:1px solid #222;border-radius:30px;padding:22px 20px 24px;min-height:calc(100vh - 28px)}
-.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:clamp(25px,5vw,34px);line-height:1.25;margin:0;font-weight:850;letter-spacing:-.7px}
-.reset{border:0;border-radius:22px;background:#06351d;color:#20c66b;font-size:17px;font-weight:750;padding:7px 14px;white-space:nowrap}
+/* The max(...) parts keep the content clear of the iPhone's status bar and home bar. */
+.app{width:min(100%,720px);margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  padding:max(var(--pad),calc(env(safe-area-inset-top) + 8px)) max(var(--pad),env(safe-area-inset-right)) max(var(--pad-bottom),env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left))}
+.shell{border:1px solid #222;border-radius:30px;padding:22px 20px 24px;flex:1}
+.topline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.another{display:block;margin-top:14px}
+h1{font-size:clamp(23px,5vw,34px);line-height:1.25;margin:0;font-weight:850;letter-spacing:-.7px}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.topbuttons{display:flex;gap:8px;flex-shrink:0}
+.pill{border:0;border-radius:22px;font-size:17px;font-weight:750;padding:7px 14px;white-space:nowrap}
+.reset,.finish{background:#06351d;color:#20c66b}
+.switch{background:#10294d;color:#79b8ff}
 .countline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:30px 0 20px}
 .count{font-size:clamp(34px,7vw,44px);font-weight:850;letter-spacing:-1px}
 .stats{font-size:clamp(15px,3.5vw,19px);color:#aaa;font-weight:650;text-align:right}
@@ -24,51 +42,132 @@ h1{font-size:clamp(25px,5vw,34px);line-height:1.25;margin:0;font-weight:850;lett
 .photo-wrap{position:relative;width:100%;aspect-ratio:1.62;border-radius:23px;overflow:hidden;background:#292929}
 .photo{width:100%;height:100%;object-fit:cover;display:block}
 .photo-credit{position:absolute;left:14px;bottom:13px;border-radius:22px;background:#777d;color:white;padding:7px 13px;font-size:14px;font-weight:750;opacity:.9}
-.task{font-size:clamp(29px,6.5vw,40px);line-height:1.15;letter-spacing:-.8px;font-weight:850;margin:28px 0 26px}
+.task{font-size:clamp(29px,6.5vw,40px);line-height:1.15;letter-spacing:-.8px;font-weight:850;margin:28px 0 26px;overflow-wrap:anywhere}
 .scripture{background:var(--panel);border-radius:22px;padding:22px 22px 20px;margin-bottom:24px}
 .scripture-label{font-size:clamp(15px,3.5vw,19px);font-weight:800;color:#aaa;margin-bottom:20px}
-.verse{font-size:clamp(23px,5.3vw,32px);line-height:1.38;font-weight:750;letter-spacing:-.3px}
+.verse{font-size:clamp(23px,5.3vw,32px);line-height:1.38;font-weight:750;letter-spacing:-.3px;white-space:pre-wrap;overflow-wrap:anywhere}
 .reference{text-align:right;color:#aaa;font-size:clamp(18px,4vw,22px);font-weight:700;margin-top:18px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 button.action{min-height:70px;border-radius:50px;font-size:23px;font-weight:800}
+button.wide{width:100%;margin-top:22px}
 .done{background:#078b3e;color:#fff;border:2px solid #078b3e}
 .skip{background:transparent;color:#aaa;border:2px solid #333}
-.done:active,.skip:active,.reset:active{transform:scale(.985)}
+.done:active,.skip:active,.pill:active,.iconbtn:active,.rowtext:active{transform:scale(.985)}
 .footer{text-align:center;color:#777;font-size:13px;margin-top:20px}
-.empty{color:#ddd;font-size:23px;line-height:1.5;padding:30px 0}
-@media(max-width:420px){.app{padding:10px}.shell{padding:20px 14px;border-radius:26px}.scripture{padding:19px}.photo-wrap{aspect-ratio:1.5}.countline{margin-top:25px}}
+.link{display:block;margin:18px auto 0;background:none;border:0;color:#9a9a9a;font-size:16px;font-weight:650;text-decoration:underline;padding:10px 14px;overflow-wrap:anywhere}
+.empty{color:#ddd;font-size:23px;line-height:1.5;padding:30px 0 6px}
+/* The screens where she keeps and makes her own afternoon routines. */
+.hint{color:#aaa;font-size:17px;line-height:1.45;margin:24px 0 16px}
+.inuse{color:#20c66b;font-size:17px;font-weight:750;margin:20px 0 0}
+.cardlist{list-style:none;padding:0;margin:0}
+.cardlist li{display:flex;align-items:stretch;gap:6px;margin-bottom:10px}
+.rowtext{flex:1;min-width:0;text-align:left;background:var(--panel);border:2px solid transparent;color:#fff;font-size:18px;font-weight:700;line-height:1.25;border-radius:14px;padding:12px 14px;overflow-wrap:anywhere}
+.rowtext.current{border-color:#20c66b}
+.rowmeta{display:block;margin-top:5px;color:#aaa;font-size:15px;font-weight:650}
+.rowmeta b{color:#20c66b;font-weight:750}
+.iconbtn{flex:none;width:44px;min-height:48px;border-radius:12px;background:#151515;border:1px solid #333;color:#ccc;font-size:19px;font-weight:700;padding:0}
+.iconbtn:disabled{opacity:.3}
+.field{display:block;margin-top:22px;color:#aaa;font-size:16px;font-weight:750}
+.field input,.field textarea{display:block;width:100%;margin-top:8px;background:#151515;color:#fff;border:2px solid #333;border-radius:14px;padding:13px 14px;font-size:19px;line-height:1.35}
+.field textarea{resize:vertical}
+.field input:focus,.field textarea:focus{outline:none;border-color:#399c78}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:10px 0 26px}
+.tile{aspect-ratio:1.3;border-radius:12px;border:3px solid transparent;padding:0;overflow:hidden;background:#151515;color:#aaa;font-size:15px;font-weight:750}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile[aria-pressed="true"]{border-color:#20c66b}
+.tile.own{color:#79b8ff;line-height:1.25}
+.offscreen{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media(max-width:420px){:root{--pad:10px;--pad-bottom:10px}.shell{padding:20px 14px;border-radius:26px}.scripture{padding:19px}.photo-wrap{aspect-ratio:1.5}.countline{margin-top:25px}.pill{font-size:15px;padding:7px 10px}.topbuttons{gap:5px}.topline{gap:8px}h1{font-size:21px;letter-spacing:-.8px}}
 </style>
 </head>
 <body>
 <main class="app">
 <section class="shell" aria-live="polite">
   <div class="topline">
-    <h1>YOUR MORNING<br>ROUTINE</h1>
-    <button class="reset" id="reset">Daily reset</button>
-  </div>
-  <div class="countline">
-    <div class="count" id="count">1 / 25</div>
-    <div class="stats" id="stats">0 done · 0 skipped</div>
-  </div>
-  <div class="track"><div class="fill" id="fill"></div></div>
-  <div id="card">
-    <div class="cardline"><span id="cardNumber">CARD 1</span><span class="encouragement">One step at a time 💛</span></div>
-    <div class="photo-wrap">
-      <img class="photo" id="photo" alt="A photograph related to this morning routine step">
-      <span class="photo-credit">Unsplash</span>
+    <h1 id="title">MORNING<br>ROUTINE</h1>
+    <div class="topbuttons">
+      <button class="pill switch" id="switch">Afternoon</button>
+      <button class="pill reset" id="reset">Daily reset</button>
+      <button class="pill finish" id="navBack" hidden>Done</button>
     </div>
-    <h2 class="task" id="task"></h2>
-    <section class="scripture">
-      <div class="scripture-label">TODAY'S SCRIPTURE · WEB</div>
-      <div class="verse" id="verse"></div>
-      <div class="reference" id="reference"></div>
-    </section>
+  </div>
+
+  <!-- The routine: one card at a time. -->
+  <div id="routine">
+    <div id="progress">
+      <div class="countline">
+        <div class="count" id="count">1 / 25</div>
+        <div class="stats" id="stats">0 done · 0 skipped</div>
+      </div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </div>
+    <div id="card">
+      <div class="cardline"><span id="cardNumber">CARD 1</span><span class="encouragement">One step at a time 💛</span></div>
+      <div class="photo-wrap" id="photoWrap">
+        <img class="photo" id="photo" alt="A photograph related to this routine step">
+        <span class="photo-credit" id="photoCredit">Unsplash</span>
+      </div>
+      <h2 class="task" id="task"></h2>
+      <section class="scripture" id="scripture">
+        <div class="scripture-label" id="scriptureLabel">TODAY'S SCRIPTURE · WEB</div>
+        <div class="verse" id="verse"></div>
+        <div class="reference" id="reference"></div>
+      </section>
+      <div class="actions">
+        <button class="action done" id="done">✓ &nbsp; Done</button>
+        <button class="action skip" id="skip">Skip</button>
+      </div>
+    </div>
+    <div class="empty" id="complete" hidden>
+      <span id="completeText"></span><br><br>Tap <b>Daily reset</b> whenever you're ready to start again.
+      <button class="action done wide" id="goOther"></button>
+    </div>
+    <div class="empty" id="noCards" hidden>
+      This afternoon routine has no cards yet.<br><br>Make your own, and they will be here every day.
+      <button class="action done wide" id="firstCard">+ Add a card</button>
+    </div>
+    <button class="link" id="routinesLink" hidden>My afternoon routines</button>
+  </div>
+
+  <!-- Her saved afternoon routines: the slots. -->
+  <div id="slots" hidden>
+    <p class="hint" id="slotsHint"></p>
+    <ol class="cardlist" id="slotList"></ol>
+  </div>
+
+  <!-- One saved afternoon routine: its name and its cards. -->
+  <div id="list" hidden>
+    <label class="field">Name of this routine
+      <input id="slotName" type="text" maxlength="24" autocomplete="off" enterkeyhint="done">
+    </label>
+    <p class="inuse" id="slotInUse">✓ This is the routine you are using.</p>
+    <button class="action skip wide" id="useSlot">Use this routine</button>
+    <p class="hint" id="listHint"></p>
+    <ol class="cardlist" id="cardList"></ol>
+    <button class="action done wide" id="addCard">+ Add a card</button>
+  </div>
+
+  <!-- Adding or changing one of her cards. -->
+  <div id="form" hidden>
+    <label class="field">What to do
+      <input id="fTask" type="text" maxlength="90" autocomplete="off" enterkeyhint="done">
+    </label>
+    <label class="field">Scripture or note (optional)
+      <textarea id="fVerse" rows="3" maxlength="400"></textarea>
+    </label>
+    <label class="field">Reference (optional)
+      <input id="fRef" type="text" maxlength="60" autocomplete="off" placeholder="Psalm 23:1">
+    </label>
+    <button class="pill switch another" id="fAnother" type="button">Give me another verse</button>
+    <div class="field">Picture (optional)</div>
+    <div class="picker" id="fPicker"></div>
+    <input class="offscreen" id="fFile" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
     <div class="actions">
-      <button class="action done" id="done">✓ &nbsp; Done</button>
-      <button class="action skip" id="skip">Skip</button>
+      <button class="action done" id="fSave">Save</button>
+      <button class="action skip" id="fCancel">Cancel</button>
     </div>
   </div>
-  <div class="empty" id="complete" hidden>You've made it through all 25 cards. Well done! 💛<br><br>Tap <b>Daily reset</b> whenever you're ready to start again.</div>
+
   <div class="footer">Your routine · one card at a time</div>
 </section>
 </main>
@@ -101,111 +200,529 @@ const tasks = [
 "Brush Teeth"
 ];
 
-// Photo links are individual, topic-matched Unsplash photographs.
-// Replace any image URL later if you prefer a different photograph.
-const photos = [
-"https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1455390582262-044c57d4a6d7?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=1200&q=85",
-"https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=1200&q=85"
-];
+// The photographs (from Unsplash) live in the photos folder, one per card:
+// photos/01.jpg is card 1, photos/02.jpg is card 2, and so on up to photos/25.jpg.
+// To change a card's photograph, replace the file that has that card's number.
+const photos = tasks.map((_, i) => `photos/${String(i + 1).padStart(2, "0")}.jpg`);
 
-// Short public-domain World English Bible excerpts. Each card has its own reference.
+// Public-domain World English Bible excerpts, one per morning card, each chosen
+// to go with that card's task. The wording was checked against the WEB text;
+// "…" marks words left out of the middle of a verse.
 const scriptures = [
-["“If any of you lacks wisdom, let him ask of God.”","James 1:5"],
-["“The LORD bless you, and keep you.”","Numbers 6:24"],
-["“Give thanks to the LORD, for he is good.”","Psalm 107:1"],
-["“I will restore health to you.”","Jeremiah 30:17"],
-["“Create in me a clean heart, O God.”","Psalm 51:10"],
-["“In quietness and in confidence shall be your strength.”","Isaiah 30:15"],
-["“Oh come, let’s sing to the LORD!”","Psalm 95:1"],
-["“Whether you eat or drink… do all to the glory of God.”","1 Corinthians 10:31"],
-["“Commit your works to the LORD.”","Proverbs 16:3"],
-["“Pray without ceasing.”","1 Thessalonians 5:17"],
-["“Be strong in the Lord, and in the strength of his might.”","Ephesians 6:10"],
-["“The fruit of the Spirit is love, joy, peace…”","Galatians 5:22"],
-["“He gives his beloved sleep.”","Psalm 127:2"],
-["“Your word is a lamp to my feet.”","Psalm 119:105"],
-["“Be still, and know that I am God.”","Psalm 46:10"],
-["“Do your best to present yourself approved to God.”","2 Timothy 2:15"],
-["“Whatever you do, work heartily, as for the Lord.”","Colossians 3:23"],
-["“Let your beauty be the hidden person of the heart.”","1 Peter 3:4"],
-["“She opens her mouth with wisdom.”","Proverbs 31:26"],
-["“The LORD looks at the heart.”","1 Samuel 16:7"],
-["“A gentle answer turns away wrath.”","Proverbs 15:1"],
-["“The LORD will watch over your coming and going.”","Psalm 121:8"],
-["“Everyone who thirsts, come to the waters!”","Isaiah 55:1"],
-["“Cast all your anxiety on him, because he cares for you.”","1 Peter 5:7"],
-["“Let everything that has breath praise the LORD!”","Psalm 150:6"]
+["“If any of you lacks wisdom, let him ask of God.”","James 1:5"],                                  // Pray for Wisdom
+["“As for me and my house, we will serve the LORD.”","Joshua 24:15"],                               // Pray for Dave & the House
+["“Give thanks to the LORD, for he is good.”","Psalm 107:1"],                                       // Give Thanks for 3 Things
+["“I will restore health to you, and I will heal you of your wounds.”","Jeremiah 30:17"],           // No Pain/Sickness Check-in
+["“Wash me, and I will be whiter than snow.”","Psalm 51:7"],                                        // Bathroom Basics
+["“His mercies don’t fail. They are new every morning.”","Lamentations 3:22–23"],                   // First Morning Coffee
+["“The eyes of all wait for you. You give them their food in due season.”","Psalm 145:15"],         // Say Grace
+["“Whether therefore you eat or drink, or whatever you do, do all to the glory of God.”","1 Corinthians 10:31"], // Eat Breakfast/Clean up
+["“Your body is a temple of the Holy Spirit who is in you.”","1 Corinthians 6:19"],                 // Log Food
+["“Pray like this: ‘Our Father in heaven, may your name be kept holy.’”","Matthew 6:9"],            // Urgent Prayers + Lord's Prayer
+["“Put on the whole armor of God.”","Ephesians 6:11"],                                              // Family Prayers + Full Armor of God
+["“The fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faith, gentleness, and self-control.”","Galatians 5:22–23"], // Fruit of the Spirit
+["“My cup runs over.”","Psalm 23:5"],                                                               // Second Coffee
+["“Your word is a lamp to my feet, and a light for my path.”","Psalm 119:105"],                     // Read the Bible
+["“The breath of the Almighty gives me life.”","Job 33:4"],                                         // Deep Breathing
+["“Give diligence to present yourself approved by God… properly handling the Word of Truth.”","2 Timothy 2:15"], // BSF Homework
+["“Whatever you do, work heartily, as for the Lord.”","Colossians 3:23"],                           // Duolingo + Swagbucks
+["“They looked to him, and were radiant.”","Psalm 34:5"],                                           // Apply Face Lotion
+["“The very hairs of your head are all counted.”","Luke 12:7"],                                     // Do Hair
+["“Man looks at the outward appearance, but the LORD looks at the heart.”","1 Samuel 16:7"],        // Makeup (optional)
+["“We are a sweet aroma of Christ to God.”","2 Corinthians 2:15"],                                  // Apply Deodorant
+["“Strength and dignity are her clothing. She laughs at the time to come.”","Proverbs 31:25"],      // Get Dressed
+["“Come, everyone who thirsts, to the waters!”","Isaiah 55:1"],                                     // Get Water
+["“A cheerful heart makes good medicine.”","Proverbs 17:22"],                                       // Supplements + Pills + Flonase
+["“My mouth shall be filled with your praise.”","Psalm 71:8"]                                       // Brush Teeth
 ];
 
+// Encouraging World English Bible verses. Each new afternoon card starts with
+// one of these, picked at random; she can keep it, swap it or type her own.
+const encouraging = [
+["“Be strong and courageous. Don’t be afraid. Don’t be dismayed, for the LORD your God is with you wherever you go.”","Joshua 1:9"],
+["“Don’t you be afraid, for I am with you. Don’t be dismayed, for I am your God. I will strengthen you.”","Isaiah 41:10"],
+["“I can do all things through Christ who strengthens me.”","Philippians 4:13"],
+["“The peace of God, which surpasses all understanding, will guard your hearts and your thoughts in Christ Jesus.”","Philippians 4:7"],
+["“The LORD is my shepherd; I shall lack nothing.”","Psalm 23:1"],
+["“God is our refuge and strength, a very present help in trouble.”","Psalm 46:1"],
+["“We know that all things work together for good for those who love God.”","Romans 8:28"],
+["“I know the thoughts that I think toward you… thoughts of peace, and not of evil, to give you hope and a future.”","Jeremiah 29:11"],
+["“Trust in the LORD with all your heart, and don’t lean on your own understanding.”","Proverbs 3:5"],
+["“Those who wait for the LORD will renew their strength. They will mount up with wings like eagles.”","Isaiah 40:31"],
+["“Come to me, all you who labor and are heavily burdened, and I will give you rest.”","Matthew 11:28"],
+["“The LORD is my light and my salvation. Whom shall I fear?”","Psalm 27:1"],
+["“God didn’t give us a spirit of fear, but of power, love, and self-control.”","2 Timothy 1:7"],
+["“The LORD your God himself is who goes with you. He will not fail you nor forsake you.”","Deuteronomy 31:6"],
+["“This is the day that the LORD has made. We will rejoice and be glad in it!”","Psalm 118:24"],
+["“The joy of the LORD is your strength.”","Nehemiah 8:10"],
+["“Now may the God of hope fill you with all joy and peace in believing.”","Romans 15:13"],
+["“Cast your burden on the LORD and he will sustain you.”","Psalm 55:22"],
+["“Peace I leave with you. My peace I give to you.”","John 14:27"],
+["“In peace I will both lay myself down and sleep, for you alone, LORD, make me live in safety.”","Psalm 4:8"],
+["“He will rejoice over you with joy. He will calm you in his love.”","Zephaniah 3:17"],
+["“My help comes from the LORD, who made heaven and earth.”","Psalm 121:2"],
+["“You will keep whoever’s mind is steadfast in perfect peace, because he trusts in you.”","Isaiah 26:3"],
+["“When I am afraid, I will put my trust in you.”","Psalm 56:3"],
+["“…casting all your worries on him, because he cares for you.”","1 Peter 5:7"],
+["“Be still, and know that I am God.”","Psalm 46:10"],
+["“The LORD bless you, and keep you.”","Numbers 6:24"],
+["“I will in no way leave you, neither will I in any way forsake you.”","Hebrews 13:5"],
+["“My grace is sufficient for you, for my power is made perfect in weakness.”","2 Corinthians 12:9"],
+["“Let’s not be weary in doing good, for we will reap in due season if we don’t give up.”","Galatians 6:9"],
+["“Delight yourself in the LORD, and he will give you the desires of your heart.”","Psalm 37:4"],
+["“The LORD is near to those who have a broken heart.”","Psalm 34:18"],
+["“Cheer up! I have overcome the world.”","John 16:33"],
+["“I have set the LORD always before me. Because he is at my right hand, I shall not be moved.”","Psalm 16:8"],
+["“Oh taste and see that the LORD is good.”","Psalm 34:8"],
+["“The LORD will keep your going out and your coming in, from this time forward, and forever more.”","Psalm 121:8"]
+];
+
+// ---------------------------------------------------------------------------
+// Two routines. The morning cards are the lists above. The afternoon cards are
+// her own: she makes them in the app and they are stored on her phone. She can
+// keep several afternoon routines (the slots); the one she is using stays the
+// one she gets every day until she chooses another.
+// ---------------------------------------------------------------------------
+const SLOT_COUNT = 7;   // how many afternoon routines she can keep
 const $ = id => document.getElementById(id);
 const today = () => new Date().toLocaleDateString("en-CA");
-const storageKey = "morningRoutineCards_v1";
+const storageKey = "dailyRoutine_v2";               // today's progress, both routines
+const oldStorageKey = "morningRoutineCards_v1";     // progress saved by the earlier page
+const routinesKey = "dailyRoutineAfternoonRoutines_v1"; // her saved afternoon routines
+
+const morningCards = tasks.map((task, i) => ({id:i, task, photo:photos[i], verse:scriptures[i][0], ref:scriptures[i][1], web:true}));
+// Pictures she can choose for her own cards: the app's photographs, each one once.
+const pickablePhotos = photos.filter((_, i) => ![10,11,13,14,15].includes(i));
+
+let saved = loadRoutines();   // {active: slot number in use, slots: [{name, cards}]}
+let view = "routine";         // "routine", "slots", "list" or "form"
+let editingSlot = saved.active; // the slot open in the list and form screens
+let editingId = null;         // the card being changed in the form (null for a new one)
+let pickedPhoto = "";
 let state = load();
 
-function freshState(){return {date:today(),queue:tasks.map((_,i)=>i),done:[],skipped:[]};}
+function defaultSlotName(i){return `Afternoon ${i+1}`;}
+function afternoonCards(){return saved.slots[saved.active].cards;}
+function cardsOf(name){return name==="morning" ? morningCards : afternoonCards();}
+function countText(n){return n===1 ? "1 card" : `${n} cards`;}
+function freshProgress(cards){return {queue:cards.map(c=>c.id),done:[],skipped:[]};}
+function freshState(){return {date:today(),showing:"morning",morning:freshProgress(morningCards),afternoon:freshProgress(afternoonCards())};}
+
+function loadRoutines(){
+  let stored=null;
+  // The second key is where an earlier version of this page kept them (it called them "evening").
+  try{stored=JSON.parse(localStorage.getItem(routinesKey) || localStorage.getItem("dailyRoutineEveningRoutines_v1"));}catch(e){}
+  const storedSlots = stored && Array.isArray(stored.slots) ? stored.slots : [];
+  const slots=[];
+  for(let i=0;i<Math.max(SLOT_COUNT,storedSlots.length);i++){
+    const slot=storedSlots[i] || {};
+    const cards=(Array.isArray(slot.cards) ? slot.cards : [])
+      .filter(c=>c && typeof c.id==="string" && typeof c.task==="string" && c.task.trim())
+      .map(c=>({id:c.id,task:c.task,verse:String(c.verse||""),ref:String(c.ref||""),photo:photos.includes(c.photo) || /^own:/.test(c.photo) ? c.photo : ""}));
+    const name = typeof slot.name==="string" && slot.name.trim() && !/^Evening \d+$/.test(slot.name.trim()) ? slot.name.trim() : defaultSlotName(i);
+    slots.push({name,cards});
+  }
+  const active = stored && Number.isInteger(stored.active) && stored.active>=0 && stored.active<slots.length ? stored.active : 0;
+  return {active,slots};
+}
+function saveRoutines(){
+  try{localStorage.setItem(routinesKey,JSON.stringify(saved));return true;}catch(e){return false;}
+}
+
+// Keeps a routine's progress in step with its cards: cards that no longer exist
+// drop out, new cards join, cards still to do follow the list order, and
+// skipped cards wait at the back in the order they were skipped.
+function reconcile(progress,cards){
+  const ids=cards.map(c=>c.id);
+  const done=[...new Set((progress.done||[]).filter(id=>ids.includes(id)))];
+  const skipped=[...new Set((progress.skipped||[]).filter(id=>ids.includes(id) && !done.includes(id)))];
+  const skippedInLine=[...new Set((progress.queue||[]).filter(id=>skipped.includes(id)))];
+  progress.done=done;
+  progress.skipped=skippedInLine;
+  progress.queue=ids.filter(id=>!done.includes(id) && !skippedInLine.includes(id)).concat(skippedInLine);
+  return progress;
+}
 function load(){
   try{
-    const saved=JSON.parse(localStorage.getItem(storageKey));
-    if(saved && saved.date===today() && Array.isArray(saved.queue)) return saved;
+    const stored=JSON.parse(localStorage.getItem(storageKey));
+    if(stored && stored.date===today() && stored.morning && stored.afternoon){
+      stored.showing = stored.showing==="afternoon" ? "afternoon" : "morning";
+      reconcile(stored.morning,morningCards);
+      reconcile(stored.afternoon,afternoonCards());
+      return stored;
+    }
   }catch(e){}
-  return freshState();
+  const fresh=freshState();
+  try{
+    // Carry over today's morning progress from the earlier version of the page.
+    const old=JSON.parse(localStorage.getItem(oldStorageKey));
+    if(old && old.date===today() && Array.isArray(old.queue)){
+      fresh.morning=reconcile({queue:old.queue,done:old.done,skipped:old.skipped},morningCards);
+    }
+  }catch(e){}
+  return fresh;
 }
-function save(){localStorage.setItem(storageKey,JSON.stringify(state));}
+// If the phone refuses to store the progress, the cards still move on.
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(e){}}
+
+function show(name){
+  view=name;
+  for(const id of ["routine","slots","list","form"]) $(id).hidden = id!==name;
+  $("switch").hidden = $("reset").hidden = name!=="routine";
+  $("navBack").hidden = name!=="slots" && name!=="list";
+  $("navBack").textContent = name==="list" ? "Back" : "Done";
+}
+
 function render(){
-  const totalDone=state.done.length;
-  const totalSkipped=state.skipped.length;
-  const current=state.queue[0];
-  $("count").textContent = `${Math.min(totalDone+totalSkipped+1,25)} / 25`;
+  show("routine");
+  const name=state.showing, other=name==="morning"?"afternoon":"morning";
+  const cards=cardsOf(name), progress=state[name], total=cards.length;
+  $("title").innerHTML = name==="morning" ? "MORNING<br>ROUTINE" : "AFTERNOON<br>ROUTINE";
+  $("switch").textContent = other==="afternoon" ? "Afternoon" : "Morning";
+  // Only finished cards count as progress. "Skipped" is the number of cards
+  // set aside and still waiting; a card leaves that number once it is done.
+  const totalDone=progress.done.length;
+  const totalSkipped=progress.skipped.length;
+  const card=cards.find(c=>c.id===progress.queue[0]);
+  $("progress").hidden = total===0;
+  $("noCards").hidden = total!==0;
+  $("card").hidden = !card;
+  $("complete").hidden = total===0 || !!card;
+  $("routinesLink").hidden = name!=="afternoon";
+  $("routinesLink").textContent = `My afternoon routines · using “${saved.slots[saved.active].name}”`;
+  if(total===0) return;
+  $("count").textContent = `${Math.min(totalDone+1,total)} / ${total}`;
   $("stats").textContent = `${totalDone} done · ${totalSkipped} skipped`;
-  $("fill").style.width = `${(totalDone+totalSkipped)/25*100}%`;
-  if(current===undefined){
-    $("card").hidden=true;$("complete").hidden=false;
-    $("count").textContent="25 / 25";$("fill").style.width="100%";return;
+  $("fill").style.width = `${totalDone/total*100}%`;
+  if(!card){
+    $("count").textContent=`${total} / ${total}`;$("fill").style.width="100%";
+    $("completeText").textContent = (total===1 ? `You've finished your ${name} card.` : `You've made it through all ${total} ${name} cards.`) + " Well done! 💛";
+    $("goOther").textContent = name==="afternoon" ? "Back to morning routine"
+      : afternoonCards().length ? "Go to afternoon routine" : "Make an afternoon routine";
+    return;
   }
-  $("card").hidden=false;$("complete").hidden=true;
-  $("cardNumber").textContent=`CARD ${current+1}`;
-  $("task").textContent=tasks[current];
-  $("photo").src=photos[current];
-  $("photo").alt=`Photograph for ${tasks[current]}`;
-  $("verse").textContent=scriptures[current][0];
-  $("reference").textContent=scriptures[current][1];
+  $("cardNumber").textContent=`CARD ${cards.indexOf(card)+1}`;
+  $("task").textContent=card.task;
+  const picture=photoUrl(card.photo||"");
+  $("photoWrap").hidden = !picture;
+  $("photoCredit").hidden = isOwnPhoto(card.photo||"");
+  if(picture){
+    $("photo").style.visibility="visible";
+    $("photo").src=picture;
+    $("photo").alt=`Photograph for ${card.task}`;
+  }
+  $("scripture").hidden = !card.verse;
+  // "WEB" shows only when the words are a World English Bible verse from this page, not her own text.
+  const isWeb = card.web || encouraging.some(v=>v[0]===card.verse && v[1]===card.ref);
+  $("scriptureLabel").textContent = isWeb ? "TODAY'S SCRIPTURE · WEB" : "TODAY'S SCRIPTURE";
+  $("verse").textContent=card.verse;
+  $("reference").textContent=card.ref;
+  $("reference").hidden = !card.ref;
+  // Fetch the next card's photograph ahead of time so it appears at once.
+  const next=cards.find(c=>c.id===progress.queue[1]);
+  if(next && next.photo && photoUrl(next.photo)){new Image().src=photoUrl(next.photo);}
 }
 function advance(kind){
-  const current=state.queue.shift();
+  const progress=state[state.showing];
+  const current=progress.queue.shift();
   if(current===undefined)return;
-  if(kind==="done")state.done.push(current);
-  else {state.skipped.push(current);state.queue.push(current);}
+  if(kind==="done"){progress.done.push(current);progress.skipped=progress.skipped.filter(id=>id!==current);}
+  else {if(!progress.skipped.includes(current))progress.skipped.push(current);progress.queue.push(current);}
   save();render();
 }
+function switchTo(name){
+  state.showing=name;
+  save();render();window.scrollTo(0,0);
+}
+
+// A missing photograph leaves a plain grey panel instead of a broken-picture mark.
+$("photo").addEventListener("error",()=>{$("photo").style.visibility="hidden";});
 $("done").addEventListener("click",()=>advance("done"));
 $("skip").addEventListener("click",()=>advance("skip"));
+$("switch").addEventListener("click",()=>switchTo(state.showing==="morning"?"afternoon":"morning"));
+$("goOther").addEventListener("click",()=>switchTo(state.showing==="morning"?"afternoon":"morning"));
+// Daily reset starts the whole day over: both routines go back to their first card.
 $("reset").addEventListener("click",()=>{
-  if(confirm("Start your 25-card morning routine over?")){state=freshState();save();render();}
+  if(confirm("Start your whole day over? Your morning and afternoon cards will both start again.")){
+    state=freshState();save();render();window.scrollTo(0,0);
+  }
 });
+
+// ---------------------------------------------------------------------------
+// Her saved afternoon routines.
+// ---------------------------------------------------------------------------
+// Call after any change to her routines: stores them and brings today's progress into step.
+function routinesChanged(){
+  if(!saveRoutines()) alert("Your phone would not store this change, so it may be gone when the app closes.");
+  reconcile(state.afternoon,afternoonCards());
+  save();
+  dropUnusedPhotos();
+}
+
+// ---------------------------------------------------------------------------
+// Her own photographs. A photo she picks is made smaller and kept on the phone
+// (in the browser's database, which has room for pictures). A card that uses
+// one stores "own:" plus the photo's id.
+// ---------------------------------------------------------------------------
+const ownPhotos = new Map();   // photo id -> the picture, ready to show
+let photoDb = null;
+function isOwnPhoto(photo){return photo.startsWith("own:");}
+function photoUrl(photo){return isOwnPhoto(photo) ? (ownPhotos.get(photo.slice(4)) || "") : photo;}
+function loadOwnPhotos(){
+  return new Promise(resolve=>{
+    try{
+      const opening=indexedDB.open("dailyRoutinePhotos",1);
+      opening.onupgradeneeded=()=>opening.result.createObjectStore("photos");
+      opening.onerror=()=>resolve();
+      opening.onsuccess=()=>{
+        photoDb=opening.result;
+        const reading=photoDb.transaction("photos","readonly").objectStore("photos").openCursor();
+        reading.onerror=()=>resolve();
+        reading.onsuccess=()=>{
+          const cursor=reading.result;
+          if(cursor){ownPhotos.set(cursor.key,cursor.value);cursor.continue();}
+          else resolve();
+        };
+      };
+    }catch(e){resolve();}
+  });
+}
+function storeOwnPhoto(id,picture){
+  return new Promise((resolve,reject)=>{
+    if(!photoDb){reject(new Error("no photo storage"));return;}
+    const writing=photoDb.transaction("photos","readwrite");
+    writing.objectStore("photos").put(picture,id);
+    writing.oncomplete=()=>resolve();
+    writing.onerror=writing.onabort=()=>reject(writing.error);
+  });
+}
+// Removes photographs that no card uses any more, so they do not pile up on the phone.
+function dropUnusedPhotos(){
+  if(!photoDb) return;
+  const used=new Set();
+  saved.slots.forEach(slot=>slot.cards.forEach(card=>{if(isOwnPhoto(card.photo))used.add(card.photo.slice(4));}));
+  if(view==="form" && isOwnPhoto(pickedPhoto)) used.add(pickedPhoto.slice(4));
+  for(const id of [...ownPhotos.keys()]){
+    if(used.has(id)) continue;
+    ownPhotos.delete(id);
+    try{photoDb.transaction("photos","readwrite").objectStore("photos").delete(id);}catch(e){}
+  }
+}
+// Makes a photo small enough to keep: at most 1200 pixels on its longer side.
+function shrinkPhoto(file){
+  return new Promise((resolve,reject)=>{
+    const address=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL("image/jpeg",0.82));
+      }catch(e){reject(e);}
+      finally{URL.revokeObjectURL(address);}
+    };
+    img.onerror=()=>{URL.revokeObjectURL(address);reject(new Error("unreadable photo"));};
+    img.src=address;
+  });
+}
+async function useChosenPhoto(){
+  const file=$("fFile").files[0];
+  $("fFile").value="";
+  if(!file) return;
+  try{
+    const picture=await shrinkPhoto(file);
+    const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await storeOwnPhoto(id,picture);
+    ownPhotos.set(id,picture);
+    pickedPhoto="own:"+id;
+    drawPicker();
+  }catch(e){
+    alert("That photo could not be used. Please try another one.");
+  }
+}
+function openSlots(){
+  show("slots");
+  $("title").innerHTML="AFTERNOON<br>ROUTINES";
+  $("slotsHint").textContent = `You can keep ${saved.slots.length} afternoon routines. The one marked “In use” is the one you get every day, until you choose another. Tap a routine to open it.`;
+  const list=$("slotList");
+  list.textContent="";
+  saved.slots.forEach((slot,i)=>{
+    const row=document.createElement("li");
+    const button=document.createElement("button");
+    button.className = i===saved.active ? "rowtext current" : "rowtext";
+    button.append(slot.name);
+    const meta=document.createElement("span");
+    meta.className="rowmeta";
+    meta.append(slot.cards.length ? countText(slot.cards.length) : "Empty");
+    if(i===saved.active){
+      const mark=document.createElement("b");
+      mark.textContent="In use";
+      meta.append(" · ",mark);
+    }
+    button.append(meta);
+    button.addEventListener("click",()=>{editingSlot=i;openList();window.scrollTo(0,0);});
+    row.append(button);
+    list.append(row);
+  });
+}
+function openList(){
+  const slot=saved.slots[editingSlot];
+  show("list");
+  $("title").innerHTML="AFTERNOON<br>CARDS";
+  $("slotName").value=slot.name;
+  $("slotInUse").hidden = editingSlot!==saved.active;
+  $("useSlot").hidden = editingSlot===saved.active;
+  $("listHint").textContent = slot.cards.length
+    ? "Tap a card to change it. The arrows change the order."
+    : "This routine has no cards yet. Add the first one below.";
+  const list=$("cardList");
+  list.textContent="";
+  slot.cards.forEach((card,i)=>{
+    const row=document.createElement("li");
+    const text=document.createElement("button");
+    text.className="rowtext";text.textContent=card.task;
+    text.addEventListener("click",()=>openForm(card.id));
+    const up=iconButton("↑",`Move “${card.task}” up`,()=>moveCard(i,-1));
+    up.disabled = i===0;
+    const down=iconButton("↓",`Move “${card.task}” down`,()=>moveCard(i,1));
+    down.disabled = i===slot.cards.length-1;
+    const remove=iconButton("✕",`Delete “${card.task}”`,()=>removeCard(i));
+    row.append(text,up,down,remove);
+    list.append(row);
+  });
+}
+function iconButton(symbol,label,action){
+  const button=document.createElement("button");
+  button.className="iconbtn";button.textContent=symbol;button.setAttribute("aria-label",label);
+  button.addEventListener("click",action);
+  return button;
+}
+function moveCard(index,step){
+  const cards=saved.slots[editingSlot].cards, to=index+step;
+  if(to<0 || to>=cards.length) return;
+  const [card]=cards.splice(index,1);
+  cards.splice(to,0,card);
+  routinesChanged();openList();
+}
+function removeCard(index){
+  const cards=saved.slots[editingSlot].cards;
+  if(!confirm(`Delete the card “${cards[index].task}”?`)) return;
+  cards.splice(index,1);
+  routinesChanged();openList();
+}
+// The name is stored as she types; an empty name goes back to the standard one.
+$("slotName").addEventListener("input",()=>{
+  saved.slots[editingSlot].name = $("slotName").value.trim() || defaultSlotName(editingSlot);
+  saveRoutines();
+});
+$("slotName").addEventListener("blur",()=>{$("slotName").value=saved.slots[editingSlot].name;});
+$("useSlot").addEventListener("click",()=>{
+  saved.active=editingSlot;
+  routinesChanged();openList();
+});
+
+// ---------------------------------------------------------------------------
+// Adding or changing one of her cards.
+// ---------------------------------------------------------------------------
+function openForm(id){
+  const card=saved.slots[editingSlot].cards.find(c=>c.id===id);
+  editingId = card ? card.id : null;
+  show("form");
+  $("title").innerHTML = card ? "CHANGE<br>CARD" : "NEW<br>CARD";
+  $("fTask").value = card ? card.task : "";
+  $("fVerse").value = card ? card.verse : "";
+  $("fRef").value = card ? card.ref : "";
+  if(!card) fillRandomVerse();   // every new card starts with an encouraging verse
+  pickedPhoto = card ? card.photo : "";
+  drawPicker();
+  window.scrollTo(0,0);
+  if(!card) $("fTask").focus();
+}
+// Puts a random encouraging verse in the form. It avoids the verse already showing
+// and, while there are enough left, verses other cards in this routine already have.
+function fillRandomVerse(){
+  const showing=$("fVerse").value.trim();
+  const taken=saved.slots[editingSlot].cards.filter(c=>c.id!==editingId).map(c=>c.verse);
+  let choices=encouraging.filter(v=>v[0]!==showing && !taken.includes(v[0]));
+  if(!choices.length) choices=encouraging.filter(v=>v[0]!==showing);
+  const verse=choices[Math.floor(Math.random()*choices.length)];
+  $("fVerse").value=verse[0];
+  $("fRef").value=verse[1];
+}
+// The picture choices: none, one of her own photos, or one of the app's photographs.
+function drawPicker(){
+  const picker=$("fPicker");
+  picker.textContent="";
+  const addTile=(chosen,label,picture,text,action)=>{
+    const tile=document.createElement("button");
+    tile.type="button";tile.className="tile";
+    tile.setAttribute("aria-pressed",String(chosen));
+    tile.setAttribute("aria-label",label);
+    if(picture){
+      const img=document.createElement("img");
+      img.src=picture;img.alt="";
+      tile.append(img);
+    }else{
+      tile.textContent=text;
+    }
+    tile.addEventListener("click",action);
+    picker.append(tile);
+    return tile;
+  };
+  const own = isOwnPhoto(pickedPhoto) ? photoUrl(pickedPhoto) : "";
+  addTile(pickedPhoto==="","No picture","","None",()=>{pickedPhoto="";drawPicker();});
+  // Opens the phone's own chooser: photo library, camera or files.
+  addTile(!!own,"Use one of my own photos",own,"+ My photo",()=>$("fFile").click()).classList.add("own");
+  pickablePhotos.forEach(photo=>{
+    addTile(photo===pickedPhoto,`Picture ${photos.indexOf(photo)+1}`,photo,"",()=>{pickedPhoto=photo;drawPicker();});
+  });
+}
+function saveForm(){
+  const task=$("fTask").value.trim();
+  if(!task){$("fTask").focus();return;}
+  const fields={task,verse:$("fVerse").value.trim(),ref:$("fRef").value.trim(),photo:pickedPhoto};
+  const cards=saved.slots[editingSlot].cards;
+  const card=cards.find(c=>c.id===editingId);
+  if(card) Object.assign(card,fields);
+  else cards.push({id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...fields});
+  routinesChanged();openList();
+}
+$("routinesLink").addEventListener("click",()=>{openSlots();window.scrollTo(0,0);});
+$("firstCard").addEventListener("click",()=>{editingSlot=saved.active;openForm(null);});
+$("addCard").addEventListener("click",()=>openForm(null));
+$("fAnother").addEventListener("click",fillRandomVerse);
+$("fFile").addEventListener("change",useChosenPhoto);
+$("fSave").addEventListener("click",saveForm);
+$("fCancel").addEventListener("click",openList);
+// The button at the top right: "Back" from one routine to the slots, "Done" from the slots to the cards.
+$("navBack").addEventListener("click",()=>{
+  if(view==="list"){openSlots();window.scrollTo(0,0);}
+  else switchTo("afternoon");
+});
+
+// An app left open overnight starts fresh by itself when it is opened on a new day.
+// Her saved afternoon routines are kept; only the day's progress starts over.
+function startFreshOnNewDay(){
+  if(state.date!==today()){state=freshState();save();if(view==="routine")render();}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)startFreshOnNewDay();});
+window.addEventListener("pageshow",startFreshOnNewDay);
 render();
+// Her own photographs load a moment after the page; show them as soon as they are in.
+loadOwnPhotos().then(()=>{
+  dropUnusedPhotos();
+  if(view==="routine") render();
+  // Ask the phone to keep her cards and photographs even when it is short of space.
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+});
+
+// Stores the page and the photographs on the phone so the app opens without a connection.
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});
+}
 </script>
 </body>
 </html>
