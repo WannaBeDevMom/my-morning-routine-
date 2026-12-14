@@ -32,6 +32,11 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .pill{border:0;border-radius:22px;font-size:17px;font-weight:750;padding:7px 14px;white-space:nowrap}
 .reset,.finish{background:#06351d;color:#20c66b}
 .switch{background:#10294d;color:#79b8ff}
+/* The three pages: Morning, Afternoon and Tasks. The one she is on is filled in. */
+.pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.pages .pill{padding-left:4px;padding-right:4px}
+.pages .pill[aria-current="page"]{background:#79b8ff;color:#06162b}
+@media(max-width:340px){.pages{gap:6px}.pages .pill{font-size:14px}}
 .countline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:30px 0 20px}
 .count{font-size:clamp(34px,7vw,44px);font-weight:850;letter-spacing:-1px}
 .stats{font-size:clamp(15px,3.5vw,19px);color:#aaa;font-weight:650;text-align:right}
@@ -83,6 +88,21 @@ button.routines{background:#10294d;color:#79b8ff;border:2px solid #10294d;line-h
 .tile[aria-pressed="true"]{border-color:#20c66b}
 .tile.own{color:#79b8ff;line-height:1.25}
 .offscreen{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+/* The Tasks page: the list she makes for today and the tasks she has saved. */
+.rowtext.still:active{transform:none}
+.rowtext.finished{color:#aaa}
+.iconbtn.on{color:#20c66b;border-color:#20c66b}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{max-width:100%;text-align:left;background:var(--panel);border:2px solid transparent;color:#fff;font-size:17px;font-weight:700;line-height:1.25;border-radius:14px;padding:9px 13px;overflow-wrap:anywhere}
+.chip[aria-pressed="true"]{border-color:#20c66b}
+.chip.removing{border-color:#7a2c2c;color:#ffb4b4}
+.chip:active,.addbtn:active{transform:scale(.985)}
+.field label{display:block}
+.field .addline{display:flex;align-items:stretch;gap:8px;margin-top:8px}
+.field .addline input{flex:1;min-width:0;margin-top:0}
+.addbtn{flex:none;border:2px solid #078b3e;border-radius:14px;background:#078b3e;color:#fff;font-size:19px;font-weight:800;padding:0 18px}
+#taskList{margin-top:10px}
+button.action:disabled{opacity:.35}
 @media(max-width:420px){:root{--pad:10px;--pad-bottom:10px}.shell{padding:20px 14px;border-radius:26px}.scripture{padding:19px}.photo-wrap{aspect-ratio:1.5}.countline{margin-top:25px}.pill{font-size:15px;padding:7px 10px}.topbuttons{gap:5px}.topline{gap:8px}h1{font-size:21px;letter-spacing:-.8px}}
 </style>
 </head>
@@ -92,11 +112,16 @@ button.routines{background:#10294d;color:#79b8ff;border:2px solid #10294d;line-h
   <div class="topline">
     <h1 id="title">MORNING<br>ROUTINE</h1>
     <div class="topbuttons">
-      <button class="pill switch" id="switch">Afternoon</button>
       <button class="pill reset" id="reset">Daily reset</button>
       <button class="pill finish" id="navBack" hidden>Done</button>
     </div>
   </div>
+  <!-- The three pages. Tapping one goes to it. -->
+  <nav class="pages" id="pages" aria-label="Pages">
+    <button class="pill switch" data-page="morning">Morning</button>
+    <button class="pill switch" data-page="afternoon">Afternoon</button>
+    <button class="pill switch" data-page="tasks">Tasks</button>
+  </nav>
 
   <!-- The routine: one card at a time. -->
   <div id="routine">
@@ -131,14 +156,44 @@ button.routines{background:#10294d;color:#79b8ff;border:2px solid #10294d;line-h
       </div>
     </div>
     <div class="empty" id="complete" hidden>
-      <span id="completeText"></span><br><br>Tap <b>Daily reset</b> whenever you're ready to start again.
+      <span id="completeText"></span><span id="completeReset"><br><br>Tap <b>Daily reset</b> whenever you're ready to start again.</span>
       <button class="action done wide" id="goOther"></button>
+      <button class="action done wide" id="newList" hidden>Start a new list</button>
     </div>
     <div class="empty" id="noCards" hidden>
       This afternoon routine has no cards yet.<br><br>Make your own, and they will be here every day.
       <button class="action done wide" id="firstCard">+ Add a card</button>
     </div>
     <button class="action routines wide" id="routinesLink" hidden>My afternoon routines<small id="routinesUsing"></small></button>
+    <button class="action routines wide" id="tasksLink" hidden>Today's tasks<small>Add, save or take off a task</small></button>
+  </div>
+
+  <!-- The Tasks page before she taps Randomize: the list she makes for today.
+       Once the tasks are going, the same screen opens from "Today's tasks". -->
+  <div id="tasklist" hidden>
+    <p class="hint" id="tasksHint"></p>
+    <div id="savedBox" hidden>
+      <div class="field" id="savedLabel">Saved tasks · tap to add</div>
+      <div class="chips" id="savedChips"></div>
+      <button class="pill switch another" id="savedEdit" type="button">Remove a saved task</button>
+    </div>
+    <div id="leftBox" hidden>
+      <div class="field">Not finished last time · tap to add</div>
+      <div class="chips" id="leftChips"></div>
+    </div>
+    <div class="field" id="todayLabel" hidden></div>
+    <ol class="cardlist" id="taskList"></ol>
+    <p class="hint" id="starHint" hidden>☆ saves a task for other days. ✕ takes it off today's list.</p>
+    <div class="field">
+      <label for="tNew">Add a task</label>
+      <div class="addline">
+        <input id="tNew" type="text" autocomplete="off" enterkeyhint="done" placeholder="Call the dentist">
+        <button class="addbtn" id="tAdd" type="button">Add</button>
+      </div>
+    </div>
+    <button class="action done wide" id="randomize">Randomize</button>
+    <button class="action done wide" id="backToTask" hidden>Back to my task</button>
+    <button class="action skip wide" id="newListHere" hidden>Start a new list</button>
   </div>
 
   <!-- Her saved afternoon routines: the slots. -->
@@ -294,11 +349,13 @@ const encouraging = [
 // her own: she makes them in the app and they are stored on her phone. She can
 // keep several afternoon routines (the slots); the one she is using stays the
 // one she gets every day until she chooses another.
+// There is a third page, Tasks, for the extra tasks of one day. Its part of the
+// script is further down, under "The Tasks page".
 // ---------------------------------------------------------------------------
 const SLOT_COUNT = 7;   // how many afternoon routines she can keep
 const $ = id => document.getElementById(id);
 const today = () => new Date().toLocaleDateString("en-CA");
-const storageKey = "dailyRoutine_v2";               // today's progress, both routines
+const storageKey = "dailyRoutine_v2";               // today's progress, both routines, and the page she is on
 const oldStorageKey = "morningRoutineCards_v1";     // progress saved by the earlier page
 const routinesKey = "dailyRoutineAfternoonRoutines_v1"; // her saved afternoon routines
 
@@ -307,7 +364,7 @@ const morningCards = tasks.map((task, i) => ({id:i, task, photo:photos[i], verse
 const pickablePhotos = photos.filter((_, i) => ![10,11,13,14,15].includes(i));
 
 let saved = loadRoutines();   // {active: slot number in use, slots: [{name, cards}]}
-let view = "routine";         // "routine", "slots", "list" or "form"
+let view = "routine";         // "routine", "slots", "list", "form" or "tasklist"
 let editingSlot = saved.active; // the slot open in the list and form screens
 let editingId = null;         // the card being changed in the form (null for a new one)
 let pickedPhoto = "";
@@ -315,7 +372,9 @@ let state = load();
 
 function defaultSlotName(i){return `Afternoon ${i+1}`;}
 function afternoonCards(){return saved.slots[saved.active].cards;}
-function cardsOf(name){return name==="morning" ? morningCards : afternoonCards();}
+function cardsOf(name){return name==="morning" ? morningCards : name==="tasks" ? day.items : afternoonCards();}
+// Where a page keeps how far she is. The Tasks page keeps its own (see "The Tasks page").
+function progressOf(name){return name==="tasks" ? day : state[name];}
 function countText(n){return n===1 ? "1 card" : `${n} cards`;}
 function freshProgress(cards){return {queue:cards.map(c=>c.id),done:[],skipped:[]};}
 function freshState(){return {date:today(),showing:"morning",morning:freshProgress(morningCards),afternoon:freshProgress(afternoonCards())};}
@@ -358,7 +417,7 @@ function load(){
   try{
     const stored=JSON.parse(localStorage.getItem(storageKey));
     if(stored && stored.date===today() && stored.morning && stored.afternoon){
-      stored.showing = stored.showing==="afternoon" ? "afternoon" : "morning";
+      stored.showing = ["afternoon","tasks"].includes(stored.showing) ? stored.showing : "morning";
       reconcile(stored.morning,morningCards);
       reconcile(stored.afternoon,afternoonCards());
       return stored;
@@ -379,28 +438,42 @@ function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catc
 
 function show(name){
   view=name;
-  for(const id of ["routine","slots","list","form"]) $(id).hidden = id!==name;
-  $("switch").hidden = $("reset").hidden = name!=="routine";
-  $("navBack").hidden = name!=="slots" && name!=="list";
+  for(const id of ["routine","slots","list","form","tasklist"]) $(id).hidden = id!==name;
+  // Her task list is the Tasks page itself until she taps Randomize. After that it is
+  // a screen behind the page, like her afternoon routines, with "Done" to come back.
+  const taskListBehind = name==="tasklist" && day.started;
+  $("pages").hidden = name!=="routine" && (name!=="tasklist" || taskListBehind);
+  for(const button of $("pages").children){
+    if(button.dataset.page===state.showing) button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  }
+  // Daily reset is for the two routines. It does not touch her tasks, so it is not on the Tasks page.
+  $("reset").hidden = name!=="routine" || state.showing==="tasks";
+  $("navBack").hidden = name!=="slots" && name!=="list" && !taskListBehind;
   $("navBack").textContent = name==="list" ? "Back" : "Done";
 }
 
+const pageTitles = {morning:"MORNING<br>ROUTINE", afternoon:"AFTERNOON<br>ROUTINE", tasks:"TODAY'S<br>TASKS"};
 function render(){
+  const name=state.showing;
+  // The Tasks page shows the list she is making until she has tapped Randomize.
+  if(name==="tasks" && !day.started){openTaskList();return;}
   show("routine");
-  const name=state.showing, other=name==="morning"?"afternoon":"morning";
-  const cards=cardsOf(name), progress=state[name], total=cards.length;
-  $("title").innerHTML = name==="morning" ? "MORNING<br>ROUTINE" : "AFTERNOON<br>ROUTINE";
-  $("switch").textContent = other==="afternoon" ? "Afternoon" : "Morning";
+  const cards=cardsOf(name), progress=progressOf(name), total=cards.length;
+  $("title").innerHTML = pageTitles[name];
   // Only finished cards count as progress. "Skipped" is the number of cards
   // set aside and still waiting; a card leaves that number once it is done.
   const totalDone=progress.done.length;
   const totalSkipped=progress.skipped.length;
   const card=cards.find(c=>c.id===progress.queue[0]);
   $("progress").hidden = total===0;
-  $("noCards").hidden = total!==0;
+  $("noCards").hidden = total!==0 || name==="tasks";
   $("card").hidden = !card;
   $("complete").hidden = total===0 || !!card;
+  $("completeReset").hidden = $("goOther").hidden = name==="tasks";
+  $("newList").hidden = name!=="tasks";
   $("routinesLink").hidden = name!=="afternoon";
+  $("tasksLink").hidden = name!=="tasks";
   $("routinesUsing").textContent = `Using “${saved.slots[saved.active].name}”`;
   if(total===0) return;
   $("count").textContent = `${Math.min(totalDone+1,total)} / ${total}`;
@@ -408,12 +481,15 @@ function render(){
   $("fill").style.width = `${totalDone/total*100}%`;
   if(!card){
     $("count").textContent=`${total} / ${total}`;$("fill").style.width="100%";
-    $("completeText").textContent = (total===1 ? `You've finished your ${name} card.` : `You've made it through all ${total} ${name} cards.`) + " Well done! 💛";
+    $("completeText").textContent = (name==="tasks"
+      ? (total===1 ? "You've finished today's task." : `You've made it through all ${total} of today's tasks.`)
+      : (total===1 ? `You've finished your ${name} card.` : `You've made it through all ${total} ${name} cards.`)) + " Well done! 💛";
     $("goOther").textContent = name==="afternoon" ? "Back to morning routine"
       : afternoonCards().length ? "Go to afternoon routine" : "Make an afternoon routine";
     return;
   }
-  $("cardNumber").textContent=`CARD ${cards.indexOf(card)+1}`;
+  // A task has no number: she is not meant to know where it stands in the line.
+  $("cardNumber").textContent = name==="tasks" ? "TODAY'S TASK" : `CARD ${cards.indexOf(card)+1}`;
   $("task").textContent=card.task;
   // There is no limit on how much she writes; longer text is written smaller.
   $("task").style.setProperty("--shrink",shrinkFor(card.task.length,[[60,1],[100,.85],[160,.72],[260,.6],[400,.52]],.45));
@@ -438,6 +514,7 @@ function render(){
   $("reference").textContent=card.ref;
   $("reference").hidden = !card.ref;
   // Fetch the next card's photograph ahead of time so it appears at once.
+  // (Task cards have no photograph, so nothing here gives the next task away.)
   const next=cards.find(c=>c.id===progress.queue[1]);
   const nextPicture = next ? photoUrl(cardPhoto(name,next)) : "";
   if(nextPicture){new Image().src=nextPicture;}
@@ -449,12 +526,19 @@ function shrinkFor(length,steps,smallest){
   return smallest;
 }
 function advance(kind){
-  const progress=state[state.showing];
+  const name=state.showing, progress=progressOf(name);
   const current=progress.queue.shift();
   if(current===undefined)return;
   if(kind==="done"){progress.done.push(current);progress.skipped=progress.skipped.filter(id=>id!==current);}
-  else {if(!progress.skipped.includes(current))progress.skipped.push(current);progress.queue.push(current);}
-  save();render();
+  else {
+    if(!progress.skipped.includes(current))progress.skipped.push(current);
+    // A skipped morning or afternoon card goes to the back. A skipped task goes back in
+    // at a random place, so she cannot tell when it will come round again.
+    if(name==="tasks") progress.queue.splice(randomPlace(progress.queue),0,current);
+    else progress.queue.push(current);
+  }
+  if(name==="tasks") saveDay(); else save();
+  render();
 }
 function switchTo(name){
   state.showing=name;
@@ -465,9 +549,10 @@ function switchTo(name){
 $("photo").addEventListener("error",()=>{$("photo").style.visibility="hidden";});
 $("done").addEventListener("click",()=>advance("done"));
 $("skip").addEventListener("click",()=>advance("skip"));
-$("switch").addEventListener("click",()=>switchTo(state.showing==="morning"?"afternoon":"morning"));
+for(const button of $("pages").children) button.addEventListener("click",()=>switchTo(button.dataset.page));
 $("goOther").addEventListener("click",()=>switchTo(state.showing==="morning"?"afternoon":"morning"));
 // Daily reset starts the whole day over: both routines go back to their first card.
+// Her tasks stay as they are; the Tasks page has its own "Start a new list".
 $("reset").addEventListener("click",()=>{
   if(confirm("Start your whole day over? Your morning and afternoon cards will both start again.")){
     state=freshState();save();render();window.scrollTo(0,0);
@@ -787,16 +872,256 @@ $("fAnother").addEventListener("click",fillRandomVerse);
 $("fFile").addEventListener("change",useChosenPhoto);
 $("fSave").addEventListener("click",saveForm);
 $("fCancel").addEventListener("click",openList);
-// The button at the top right: "Back" from one routine to the slots, "Done" from the slots to the cards.
+// The button at the top right: "Back" from one routine to the slots, "Done" from the slots to the cards,
+// and "Done" from her task list to the task she is on.
 $("navBack").addEventListener("click",()=>{
   if(view==="list"){openSlots();window.scrollTo(0,0);}
+  else if(view==="tasklist") switchTo("tasks");
   else switchTo("afternoon");
 });
 
+// ---------------------------------------------------------------------------
+// The Tasks page. It is for the extra tasks of one day, the ones that are not
+// part of her morning or afternoon routine. She makes a list and taps Randomize.
+// From then on she gets one task at a time, in an order she cannot see: there is
+// no going forwards or backwards, only Done or Skip, and a skipped task goes
+// back in at a random place. A task she marks with the star is saved, so on
+// another day she can put it on her list again with one tap.
+// ---------------------------------------------------------------------------
+const dayTasksKey = "dailyRoutineTodayTasks_v1";     // today's list and how far she is
+const savedTasksKey = "dailyRoutineSavedTasks_v1";   // the tasks she saved to use again
+const storeWarning = "Your phone would not store this change, so it may be gone when the app closes.";
+let savedTasks = loadSavedTasks();   // the words of each saved task
+// Today's list. "items" are the tasks in the order she added them; "queue" is the
+// hidden order they come up in; "leftover" are the tasks she did not finish last time.
+let day = loadDay();           // {date, started, items:[{id,task,verse,ref}], queue, done, skipped, leftover}
+let removingSaved = false;     // true while a tap on a saved task removes it
+
+function sameTask(a,b){return a.trim().toLowerCase()===b.trim().toLowerCase();}
+function isSaved(text){return savedTasks.some(t=>sameTask(t,text));}
+// The task with these words that is still waiting today, if there is one.
+function waitingTask(text){return day.items.find(t=>sameTask(t.task,text) && !day.done.includes(t.id));}
+function taskCountText(n){return n===1 ? "1 task" : `${n} tasks`;}
+// A list of task wordings with the empty ones and the repeats taken out.
+function cleanTexts(list){
+  const texts=[];
+  for(const text of Array.isArray(list) ? list : []){
+    if(typeof text==="string" && text.trim() && !texts.some(t=>sameTask(t,text))) texts.push(text.trim());
+  }
+  return texts;
+}
+// A place in the line picked at random, always behind at least one other task.
+function randomPlace(queue){return queue.length ? 1+Math.floor(Math.random()*queue.length) : 0;}
+function shuffled(list){
+  const mixed=[...list];
+  for(let i=mixed.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [mixed[i],mixed[j]]=[mixed[j],mixed[i]];
+  }
+  return mixed;
+}
+
+function freshDay(leftover){return {date:today(),started:false,items:[],queue:[],done:[],skipped:[],leftover};}
+// A new day starts with an empty list. The tasks she did not finish are not lost:
+// they are offered under "Not finished last time", ready to add with one tap.
+function nextDay(old){
+  const unfinished=old.items.filter(t=>!old.done.includes(t.id)).map(t=>t.task);
+  return freshDay(cleanTexts(old.items.length ? unfinished : old.leftover));
+}
+// Keeps the hidden order in step with her list: tasks she took off drop out,
+// and a task added after Randomize is slipped in at a random place.
+function tidyDay(d){
+  const ids=d.items.map(t=>t.id);
+  const only=list=>[...new Set((Array.isArray(list) ? list : []).filter(id=>ids.includes(id)))];
+  if(!ids.length) d.started=false;
+  d.done = d.started ? only(d.done) : [];
+  d.queue = d.started ? only(d.queue).filter(id=>!d.done.includes(id)) : [];
+  d.skipped = only(d.skipped).filter(id=>d.queue.includes(id));
+  if(d.started){
+    for(const id of ids){
+      if(!d.done.includes(id) && !d.queue.includes(id)) d.queue.splice(randomPlace(d.queue),0,id);
+    }
+  }
+  return d;
+}
+function loadDay(){
+  let stored=null;
+  try{stored=JSON.parse(localStorage.getItem(dayTasksKey));}catch(e){}
+  if(!stored || typeof stored!=="object") return freshDay([]);
+  const items=(Array.isArray(stored.items) ? stored.items : [])
+    .filter(t=>t && typeof t.id==="string" && typeof t.task==="string" && t.task.trim())
+    .map(t=>({id:t.id,task:t.task,verse:String(t.verse||""),ref:String(t.ref||"")}));
+  const loaded=tidyDay({date:stored.date,started:stored.started===true,items,
+    queue:stored.queue,done:stored.done,skipped:stored.skipped,leftover:cleanTexts(stored.leftover)});
+  return loaded.date===today() ? loaded : nextDay(loaded);
+}
+function saveDay(){
+  try{localStorage.setItem(dayTasksKey,JSON.stringify(day));return true;}catch(e){return false;}
+}
+function loadSavedTasks(){
+  try{return cleanTexts(JSON.parse(localStorage.getItem(savedTasksKey)));}catch(e){return [];}
+}
+function saveSavedTasks(){
+  try{localStorage.setItem(savedTasksKey,JSON.stringify(savedTasks));return true;}catch(e){return false;}
+}
+// Call after any change to today's list: brings the hidden order into step and stores it.
+function tasksChanged(){
+  tidyDay(day);
+  if(!saveDay()) alert(storeWarning);
+}
+
+// Each task card gets an encouraging verse, one that today's other tasks do not have yet
+// while there are enough left.
+function verseForTask(){
+  const taken=day.items.map(t=>t.verse);
+  let choices=encouraging.filter(v=>!taken.includes(v[0]));
+  if(!choices.length) choices=encouraging;
+  return choices[Math.floor(Math.random()*choices.length)];
+}
+// Puts a task on today's list. A task that is already waiting is not added twice.
+function addTask(text){
+  text=text.trim();
+  if(!text || waitingTask(text)) return;
+  const [verse,ref]=verseForTask();
+  day.items.push({id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),task:text,verse,ref});
+  tasksChanged();
+}
+function addTypedTask(){
+  const box=$("tNew");
+  if(!box.value.trim()){box.focus();return;}
+  addTask(box.value);
+  box.value="";
+  redrawTaskList(box);
+  box.focus();   // the keyboard stays up, ready for her next task
+}
+function removeTask(id){
+  const item=day.items.find(t=>t.id===id);
+  if(!item || !confirm(`Take “${item.task}” off today's list?`)) return;
+  day.items=day.items.filter(t=>t.id!==id);
+  tasksChanged();redrawTaskList($("taskList"));
+}
+// The star: saves a task for other days, or stops saving it.
+function toggleSaved(text,still){
+  if(isSaved(text)) savedTasks=savedTasks.filter(t=>!sameTask(t,text));
+  else savedTasks.push(text.trim());
+  if(!savedTasks.length) removingSaved=false;
+  if(!saveSavedTasks()) alert(storeWarning);
+  redrawTaskList(still);
+}
+// Mixes today's tasks into a hidden order and shows the first one.
+function randomize(){
+  if(!day.items.length) return;
+  day.started=true;
+  day.queue=shuffled(day.items.map(t=>t.id));
+  day.done=[];day.skipped=[];
+  removingSaved=false;
+  tasksChanged();render();window.scrollTo(0,0);
+}
+// Clears today's list. Tasks she had not finished move to "Not finished last time".
+function startNewList(){
+  const unfinished=day.items.filter(t=>!day.done.includes(t.id)).map(t=>t.task);
+  if(unfinished.length && !confirm(`Start a new list? ${unfinished.length===1 ? "The task" : `The ${unfinished.length} tasks`} you have not finished will come off today's list. You can add them back from “Not finished last time”.`)) return;
+  day=freshDay(cleanTexts(unfinished));
+  removingSaved=false;
+  tasksChanged();render();window.scrollTo(0,0);
+}
+
+// The list screen: her saved tasks to pick from, today's list, and the box for a new task.
+function openTaskList(){
+  show("tasklist");
+  $("title").innerHTML=pageTitles.tasks;
+  const going=day.started, count=day.items.length, finished=day.done.length;
+  $("tasksHint").textContent = going
+    ? "Add or take off tasks here. A new task is mixed in with the ones still waiting."
+    : "Add everything extra you need to do today. When your list is ready, tap Randomize. You get one task at a time, and the next one stays a surprise.";
+  $("savedBox").hidden = !savedTasks.length;
+  $("savedLabel").textContent = removingSaved ? "Saved tasks · tap one to remove it" : "Saved tasks · tap to add";
+  $("savedEdit").textContent = removingSaved ? "Finished removing" : "Remove a saved task";
+  drawChips($("savedChips"),savedTasks,removingSaved);
+  $("leftBox").hidden = !day.leftover.length;
+  drawChips($("leftChips"),day.leftover,false);
+  $("todayLabel").hidden = $("starHint").hidden = !count;
+  $("todayLabel").textContent = `Today's list · ${taskCountText(count)}` + (finished ? ` · ${finished} done` : "");
+  // Her list is shown in the order she added the tasks, never in the hidden order.
+  const list=$("taskList");
+  list.textContent="";
+  day.items.forEach(item=>{
+    const row=document.createElement("li");
+    const text=document.createElement("div");
+    text.className="rowtext still";text.textContent=item.task;
+    if(day.done.includes(item.id)){
+      text.classList.add("finished");
+      const meta=document.createElement("span"), mark=document.createElement("b");
+      meta.className="rowmeta";mark.textContent="Done ✓";
+      meta.append(mark);text.append(meta);
+    }
+    const kept=isSaved(item.task);
+    const star=iconButton(kept ? "★" : "☆",kept ? `Stop saving “${item.task}”` : `Save “${item.task}” for other days`,()=>toggleSaved(item.task,list));
+    if(kept) star.classList.add("on");
+    const remove=iconButton("✕",`Take “${item.task}” off today's list`,()=>removeTask(item.id));
+    row.append(text,star,remove);
+    list.append(row);
+  });
+  $("randomize").hidden = going;
+  $("randomize").disabled = !count;
+  $("backToTask").hidden = $("newListHere").hidden = !going;
+  $("backToTask").textContent = day.queue.length ? "Back to my task" : "Back";
+}
+// Draws the list screen again while one part of it stays where it is on the screen,
+// so the next thing she taps has not moved from under her finger.
+function redrawTaskList(still){
+  const before=still.getBoundingClientRect().top;
+  openTaskList();
+  window.scrollBy(0,still.getBoundingClientRect().top-before);
+}
+// Saved tasks (and the ones left from last time) as buttons: one tap puts a task on
+// today's list, and a second tap takes it off again.
+function drawChips(box,texts,removing){
+  box.textContent="";
+  texts.forEach(text=>{
+    const chip=document.createElement("button");
+    chip.type="button";chip.className="chip";
+    if(removing){
+      chip.classList.add("removing");
+      chip.textContent="✕ "+text;
+      chip.setAttribute("aria-label",`Remove “${text}” from your saved tasks`);
+      chip.addEventListener("click",()=>{
+        if(!confirm(`Remove “${text}” from your saved tasks?`)) return;
+        toggleSaved(text,box);
+      });
+    }else{
+      const waiting=waitingTask(text);
+      chip.setAttribute("aria-pressed",String(!!waiting));
+      chip.textContent=(waiting ? "✓ " : "+ ")+text;
+      chip.addEventListener("click",()=>{
+        if(waiting){day.items=day.items.filter(t=>t.id!==waiting.id);tasksChanged();}
+        else addTask(text);
+        redrawTaskList(box);
+      });
+    }
+    box.append(chip);
+  });
+}
+$("tAdd").addEventListener("click",addTypedTask);
+// The keyboard's own "done" key adds the task too.
+$("tNew").addEventListener("keydown",event=>{
+  if(event.key==="Enter" && !event.isComposing){event.preventDefault();addTypedTask();}
+});
+$("savedEdit").addEventListener("click",()=>{removingSaved=!removingSaved;redrawTaskList($("savedChips"));});
+$("randomize").addEventListener("click",randomize);
+$("backToTask").addEventListener("click",()=>switchTo("tasks"));
+$("newListHere").addEventListener("click",startNewList);
+$("newList").addEventListener("click",startNewList);
+$("tasksLink").addEventListener("click",()=>{openTaskList();window.scrollTo(0,0);});
+
 // An app left open overnight starts fresh by itself when it is opened on a new day.
-// Her saved afternoon routines are kept; only the day's progress starts over.
+// Her saved afternoon routines and saved tasks are kept; the day's progress and
+// today's task list start over.
 function startFreshOnNewDay(){
-  if(state.date!==today()){state=freshState();save();if(view==="routine")render();}
+  let newDay=false;
+  if(state.date!==today()){state=freshState();save();newDay=true;}
+  if(day.date!==today()){day=nextDay(day);removingSaved=false;saveDay();newDay=true;}
+  if(newDay && (view==="routine" || view==="tasklist")) render();
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)startFreshOnNewDay();});
 window.addEventListener("pageshow",startFreshOnNewDay);
